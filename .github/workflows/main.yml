@@ -3,14 +3,12 @@ name: Minecraft Roblox Main Bridge
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  main-bridge:
+  bridge:
     runs-on: ubuntu-latest
     timeout-minutes: 350
 
@@ -18,7 +16,7 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -26,7 +24,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Start Main Bridge
+      - name: Install Cloudflare Tunnel
         run: |
-          echo "Starting Minecraft Roblox Main Bridge"
-          node server.js
+          wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          sudo dpkg -i cloudflared-linux-amd64.deb
+
+      - name: Start bridge
+        run: |
+          node server.js > bridge.log 2>&1 &
+          sleep 5
+          cat bridge.log
+
+      - name: Create public HTTPS URL
+        run: |
+          cloudflared tunnel --url http://localhost:3000 --no-autoupdate
