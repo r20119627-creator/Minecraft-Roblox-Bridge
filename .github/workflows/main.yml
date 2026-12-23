@@ -1,25 +1,24 @@
 
-name: Minecraft Roblox Live Bridge
+name: Minecraft Roblox Main Bridge
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  bridge:
+  main-bridge:
     runs-on: ubuntu-latest
     timeout-minutes: 350
 
     steps:
-      - name: Checkout
+      - name: Download project
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -27,13 +26,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Check server
-        run: node --check server.js
-
-      - name: Keep runner alive
+      - name: Start Main Bridge
         run: |
-          echo "Bridge runner started"
-          for i in $(seq 1 350); do
-            echo "Running minute $i"
-            sleep 60
-          done
+          echo "Starting Minecraft Roblox Main Bridge"
+          node server.js
